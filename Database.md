@@ -1,3 +1,46 @@
+```
+-- Replace 'YOUR_TABLE_NAME' and 'YOUR_SCHEMA_NAME' with your actual table and schema name
+SELECT
+    a.constraint_name AS fk_constraint_name,
+    a.table_name AS fk_table_name,
+    a.column_name AS fk_column_name,
+    c.constraint_name AS referenced_constraint_name,
+    c.table_name AS referenced_table_name,
+    c.column_name AS referenced_column_name
+FROM
+    -- Find all foreign key constraints referencing the given table
+    (SELECT 
+         ac.constraint_name,
+         ac.table_name,
+         acc.column_name,
+         ac.r_constraint_name
+     FROM 
+         all_constraints ac
+         JOIN all_cons_columns acc ON ac.constraint_name = acc.constraint_name
+     WHERE 
+         ac.constraint_type = 'R') a
+    -- Join with the referenced table constraints
+    JOIN 
+    (SELECT 
+         acc.column_name,
+         ac.constraint_name,
+         ac.table_name
+     FROM 
+         all_constraints ac
+         JOIN all_cons_columns acc ON ac.constraint_name = acc.constraint_name
+     WHERE 
+         ac.constraint_type IN ('P', 'U')  -- Primary key or Unique constraint
+         AND ac.table_name = UPPER('YOUR_TABLE_NAME')  -- The table being referenced
+         AND ac.owner = UPPER('YOUR_SCHEMA_NAME')) c
+    ON a.r_constraint_name = c.constraint_name
+ORDER BY
+    a.table_name, a.constraint_name;
+
+
+
+```
+***
+
 Oracle anon procedure to query all constraint and drop
 ```
 DECLARE
