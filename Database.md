@@ -1,4 +1,15 @@
 ```
+--Query derby db for foregin constraint on a table
+SELECT fk.CONSTRAINTNAME, fk.FKCONSTRAINTNAME, fk.FKTABLENAME, fk.KEYSEQ, fk.FKCOLUMNNAME, fk.PKTABLENAME, fk.PKCOLUMNNAME
+FROM SYS.SYSFOREIGNKEYS fk
+JOIN SYS.SYSCONGLOMERATES c ON fk.CONGLOMERATEID = c.CONGLOMERATEID
+JOIN SYS.SYSSCHEMAS s ON c.SCHEMAID = s.SCHEMAID
+JOIN SYS.SYSTABLES t ON t.TABLEID = c.TABLEID
+WHERE t.TABLENAME = 'YourTableName' AND s.SCHEMANAME = 'YourSchemaName';
+```
+
+
+```
 -- Replace 'YOUR_TABLE_NAME' and 'YOUR_SCHEMA_NAME' with your actual table and schema name
 SELECT
     a.constraint_name AS fk_constraint_name,
